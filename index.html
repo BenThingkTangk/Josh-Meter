@@ -368,7 +368,7 @@
         let statements = [];
 
         function loadStatements() {
-            const saved = sessionStorage.getItem('joshStatements');
+            const saved = localStorage.getItem('joshStatements');
             if (saved) {
                 statements = JSON.parse(saved);
                 updateDisplay();
@@ -376,7 +376,7 @@
         }
 
         function saveStatements() {
-            sessionStorage.setItem('joshStatements', JSON.stringify(statements));
+            localStorage.setItem('joshStatements', JSON.stringify(statements));
         }
 
         function setDefaultDate() {
