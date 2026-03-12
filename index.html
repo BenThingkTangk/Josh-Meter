@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Josh Mellott Intelligence Meter</title>
+    <style>
+        :root {
+            --color-bg: #0f172a;
+            --color-surface: #1e293b;
+            --color-text: #f1f5f9;
+            --color-text-secondary: #cbd5e1;
+            --color-primary: #38bdf8;
+            --color-primary-hover: #0ea5e9;
+            --color-genius: #10b981;
+            --color-obvious: #f59e0b;
+            --color-helmet: #ef4444;
+            --color-border: rgba(148, 163, 184, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            padding: 2rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-genius));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--color-text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--color-surface);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--color-text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .input-section {
+            background: var(--color-surface);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+        }
+
+        textarea, select, input[type="date"] {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            color: var(--color-text);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        textarea:focus, select:focus, input[type="date"]:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        .category-option {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        button {
+            background: var(--color-primary);
+            color: var(--color-bg);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .chart-container {
+            background: var(--color-surface);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+            margin-bottom: 2rem;
+        }
+
+        .chart-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .bar-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .bar-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .bar-label {
+            flex: 0 0 200px;
+            font-size: 0.9rem;
+            color: var(--color-text-secondary);
+        }
+
+        .bar-container {
+            flex: 1;
+            height: 40px;
+            background: var(--color-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar-fill {
+            height: 100%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 0.75rem;
+            font-weight: 600;
+        }
+
+        .bar-genius { background: var(--color-genius); }
+        .bar-obvious { background: var(--color-obvious); }
+        .bar-helmet { background: var(--color-helmet); }
+
+        .timeline {
+            background: var(--color-surface);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+        }
+
+        .timeline-item {
+            padding: 1.5rem;
+            background: var(--color-bg);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .timeline-date {
+            color: var(--color-text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-category {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .cat-genius {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--color-genius);
+        }
+
+        .cat-obvious {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--color-obvious);
+        }
+
+        .cat-helmet {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--color-helmet);
+        }
+
+        .timeline-statement {
+            color: var(--color-text);
+            font-style: italic;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--color-text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .bar-label {
+                flex: 0 0 150px;
+                font-size: 0.8rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧠 Josh Mellott Intelligence Meter</h1>
+            <p class="subtitle">Tracking intellectual brilliance... and those other moments</p>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalCount">0</div>
+                <div class="stat-label">Total Statements</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" style="color: var(--color-genius);" id="geniusCount">0</div>
+                <div class="stat-label">Actually Intelligent</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" style="color: var(--color-obvious);" id="obviousCount">0</div>
+                <div class="stat-label">No Shit Sherlock</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" style="color: var(--color-helmet);" id="helmetCount">0</div>
+                <div class="stat-label">Helmet Required</div>
+            </div>
+        </div>
+
+        <div class="input-section">
+            <h2 style="margin-bottom: 1.5rem;">Add New Josh Statement</h2>
+            <form id="statementForm">
+                <div class="form-group">
+                    <label for="statement">What did Josh say?</label>
+                    <textarea id="statement" placeholder="Enter Josh's profound wisdom here..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="category">Intelligence Level</label>
+                    <select id="category" required>
+                        <option value="">Select a category...</option>
+                        <option value="genius">😮 Wow, you said something intelligent!</option>
+                        <option value="obvious">🙄 No shit Sherlock, you're just understanding this?</option>
+                        <option value="helmet">⛑️ Josh, what you just said makes me wonder if you actually wear a helmet</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" required>
+                </div>
+                <button type="submit">Add to Timeline</button>
+            </form>
+        </div>
+
+        <div class="chart-container">
+            <h2 class="chart-title">Distribution Analysis</h2>
+            <div class="bar-chart">
+                <div class="bar-row">
+                    <div class="bar-label">Actually Intelligent</div>
+                    <div class="bar-container">
+                        <div class="bar-fill bar-genius" id="geniusBar" style="width: 0%;">0%</div>
+                    </div>
+                </div>
+                <div class="bar-row">
+                    <div class="bar-label">No Shit Sherlock</div>
+                    <div class="bar-container">
+                        <div class="bar-fill bar-obvious" id="obviousBar" style="width: 0%;">0%</div>
+                    </div>
+                </div>
+                <div class="bar-row">
+                    <div class="bar-label">Helmet Required</div>
+                    <div class="bar-container">
+                        <div class="bar-fill bar-helmet" id="helmetBar" style="width: 0%;">0%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="timeline">
+            <h2 style="margin-bottom: 1.5rem;">Statement Timeline</h2>
+            <div id="timelineContainer">
+                <div class="empty-state">
+                    No statements recorded yet. Add Josh's first gem above! 💎
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let statements = [];
+
+        function loadStatements() {
+            const saved = sessionStorage.getItem('joshStatements');
+            if (saved) {
+                statements = JSON.parse(saved);
+                updateDisplay();
+            }
+        }
+
+        function saveStatements() {
+            sessionStorage.setItem('joshStatements', JSON.stringify(statements));
+        }
+
+        function setDefaultDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').value = today;
+        }
+
+        document.getElementById('statementForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const statement = document.getElementById('statement').value.trim();
+            const category = document.getElementById('category').value;
+            const date = document.getElementById('date').value;
+
+            statements.push({
+                id: Date.now(),
+                statement: statement,
+                category: category,
+                date: date,
+                timestamp: new Date(date).getTime()
+            });
+
+            statements.sort((a, b) => b.timestamp - a.timestamp);
+
+            saveStatements();
+            updateDisplay();
+
+            this.reset();
+            setDefaultDate();
+        });
+
+        function updateDisplay() {
+            const genius = statements.filter(s => s.category === 'genius').length;
+            const obvious = statements.filter(s => s.category === 'obvious').length;
+            const helmet = statements.filter(s => s.category === 'helmet').length;
+            const total = statements.length;
+
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('geniusCount').textContent = genius;
+            document.getElementById('obviousCount').textContent = obvious;
+            document.getElementById('helmetCount').textContent = helmet;
+
+            if (total > 0) {
+                const geniusPercent = Math.round((genius / total) * 100);
+                const obviousPercent = Math.round((obvious / total) * 100);
+                const helmetPercent = Math.round((helmet / total) * 100);
+
+                document.getElementById('geniusBar').style.width = geniusPercent + '%';
+                document.getElementById('geniusBar').textContent = geniusPercent + '%';
+                
+                document.getElementById('obviousBar').style.width = obviousPercent + '%';
+                document.getElementById('obviousBar').textContent = obviousPercent + '%';
+                
+                document.getElementById('helmetBar').style.width = helmetPercent + '%';
+                document.getElementById('helmetBar').textContent = helmetPercent + '%';
+            }
+
+            renderTimeline();
+        }
+
+        function renderTimeline() {
+            const container = document.getElementById('timelineContainer');
+            
+            if (statements.length === 0) {
+                container.innerHTML = '<div class="empty-state">No statements recorded yet. Add Josh\'s first gem above! 💎</div>';
+                return;
+            }
+
+            const categoryLabels = {
+                genius: '😮 Actually Intelligent',
+                obvious: '🙄 No Shit Sherlock',
+                helmet: '⛑️ Helmet Required'
+            };
+
+            const categoryClasses = {
+                genius: 'cat-genius',
+                obvious: 'cat-obvious',
+                helmet: 'cat-helmet'
+            };
+
+            container.innerHTML = statements.map(s => `
+                <div class="timeline-item">
+                    <div class="timeline-date">${new Date(s.date).toLocaleDateString('en-US', { 
+                        weekday: 'long', 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric' 
+                    })}</div>
+                    <div class="timeline-category ${categoryClasses[s.category]}">
+                        ${categoryLabels[s.category]}
+                    </div>
+                    <div class="timeline-statement">"${s.statement}"</div>
+                </div>
+            `).join('');
+        }
+
+        setDefaultDate();
+        loadStatements();
+    </script>
+</body>
+</html>
